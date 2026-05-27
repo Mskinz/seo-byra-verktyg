@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vad behöver du?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f9f9f9;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+
+    .hero {
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      padding: 64px 24px 48px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: #555;
+      max-width: 480px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .form-wrapper {
+      max-width: 640px;
+      margin: 48px auto;
+      padding: 0 24px 80px;
+    }
+
+    .question {
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 12px;
+      padding: 28px 28px 24px;
+      margin-bottom: 20px;
+    }
+
+    .question label {
+      display: block;
+      font-size: 0.95rem;
+      font-weight: 500;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    .question textarea {
+      width: 100%;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.93rem;
+      color: #1a1a1a;
+      resize: vertical;
+      min-height: 96px;
+      transition: border-color 0.15s;
+      background: #fafafa;
+    }
+
+    .question textarea:focus {
+      outline: none;
+      border-color: #1a1a1a;
+      background: #fff;
+    }
+
+    .question textarea::placeholder { color: #aaa; }
+
+    .submit-btn {
+      display: block;
+      width: 100%;
+      padding: 16px;
+      background: #1a1a1a;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+      margin-top: 8px;
+    }
+
+    .submit-btn:hover { background: #333; }
+    .submit-btn:disabled { background: #999; cursor: not-allowed; }
+
+    .status {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: #555;
+      min-height: 24px;
+    }
+
+    .status.success { color: #2a7a2a; }
+    .status.error { color: #c0392b; }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <h1>Vad behöver du som VD på en SEO-byrå?</h1>
+    <p>Svara på frågorna nedan. Det tar 5–10 minuter och hjälper oss hitta vad som är värt att bygga för dig.</p>
+  </div>
+
+  <div class="form-wrapper">
+    <form id="idea-form">
+
+      <div class="question">
+        <label>1. Vad lägger du mest tid på i ditt jobb som du önskar gick snabbare?</label>
+        <textarea name="q1" placeholder="Skriv fritt..."></textarea>
+      </div>
+
+      <div class="question">
+        <label>2. Finns det något du eller ditt team gör om och om igen som känns onödigt repetitivt?</label>
+        <textarea name="q2" placeholder="Skriv fritt..."></textarea>
+      </div>
+
+      <div class="question">
+        <label>3. Hur rapporterar du till dina kunder idag — och vad är det krångligaste med det?</label>
+        <textarea name="q3" placeholder="Skriv fritt..."></textarea>
+      </div>
+
+      <div class="question">
+        <label>4. Vad är det jobbigaste med att hålla koll på hur det går för dina kunders webbsidor?</label>
+        <textarea name="q4" placeholder="Skriv fritt..."></textarea>
+      </div>
+
+      <div class="question">
+        <label>5. Om du hade ett verktyg som kunde göra vad som helst åt dig — vad skulle du be om först?</label>
+        <textarea name="q5" placeholder="Skriv fritt..."></textarea>
+      </div>
+
+      <button type="submit" class="submit-btn">Skicka svar</button>
+      <div class="status" id="status"></div>
+
+    </form>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://sdbounehsozppwvzatyy.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkYm91bmVoc296cHB3dnphdHl5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzk4NzE4MDgsImV4cCI6MjA5NTQ0NzgwOH0.L-02SslA6NlR-OzP_5FVgPLetVLnCMcqfNsg5Tg_dpk';
+
+    document.getElementById('idea-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector('button');
+      const status = document.getElementById('status');
+      btn.disabled = true;
+      status.textContent = 'Skickar...';
+      status.className = 'status';
+
+      const data = {
+        q1: e.target.q1.value,
+        q2: e.target.q2.value,
+        q3: e.target.q3.value,
+        q4: e.target.q4.value,
+        q5: e.target.q5.value
+      };
+
+      try {
+        const res = await fetch(SUPABASE_URL + '/rest/v1/ideas', {
+          method: 'POST',
+          headers: {
+            'apikey': SUPABASE_KEY,
+            'Authorization': 'Bearer ' + SUPABASE_KEY,
+            'Content-Type': 'application/json',
+            'Prefer': 'return=minimal'
+          },
+          body: JSON.stringify(data)
+        });
+
+        if (res.ok) {
+          status.textContent = 'Tack! Dina svar är sparade.';
+          status.className = 'status success';
+          e.target.reset();
+        } else {
+          const err = await res.text();
+          status.textContent = 'Fel: ' + err;
+          status.className = 'status error';
+          btn.disabled = false;
+        }
+      } catch (err) {
+        status.textContent = 'Fel: ' + err.message;
+        status.className = 'status error';
+        btn.disabled = false;
+      }
+    });
+  </script>
+
+</body>
+</html>
